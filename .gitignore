@@ -1,0 +1,14 @@
+# The survey data never enter the repository.
+data/
+# Outputs of runs on the synthetic stand-in claim nothing and stay local.
+results-synthetic/
+# Run folders of the real mirror hold per-patient arrays and stay local.
+runs/
+# Summaries of runs on the real mirror hold numbers derived from the survey data and stay local.
+results/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
