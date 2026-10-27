@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "explainable-migraine-disability"
+version = "0.1.0"
+description = "A machine learning benchmark predicting the Pain Disability Index total of migraine patients out of fold."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-docs"]
+requires-python = ">=3.11"
+authors = [{ name = "Martin Lauterbach" }]
+dependencies = [
+    "catboost>=1.2.10",
+    "numpy>=2.4.6",
+    "pandas>=3.1.1",
+    "scikit-learn>=1.9.1",
+    "scikit-misc==0.5.3",
+    "tabm==0.0.3",
+    "tabpfn==10.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/explainable_migraine_disability"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+# E and W are PEP 8 and N is PEP 8 naming and D is PEP 257 docstrings and C90 is McCabe complexity.
+# PLR0913 and PLR0912 and PLR0915 keep functions small in arguments and branches and statements.
+extend-select = ["E", "W", "N", "D", "C90", "B", "I", "UP", "SIM", "NPY", "RUF", "PT",
+                 "PLR0913", "PLR0912", "PLR0915"]
+ignore = [
+  "SIM108",  # An if and else block reads easier than a long one-line conditional.
+  "D401",  # Docstrings open in the present progressive ("I am fitting").
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D103"]  # A test function says what it checks in its name.
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 12
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers", "--strict-config"]
