@@ -8,6 +8,7 @@ import warnings
 import pytest
 
 from explainable_migraine_disability import (
+    bootstrap,
     frame,
     mirror,
 )
@@ -36,3 +37,12 @@ def test_data_1_the_cohort_holds_the_migraine_patients_with_all_seven_index_item
 def test_data_2_a_disability_question_never_enters_the_predictors():
     with pytest.raises(ValueError, match="role excluded"):
         frame.check_no_disability_item_among_predictors(["demo_age_years", "sf12_01_general_health"])
+
+
+def test_eval_3_an_interval_needs_at_least_3000_patient_resamples():
+    with pytest.raises(ValueError, match="below the minimum"):
+        bootstrap.draw_patient_resamples(patient_count=100, resample_count=2999, seed=1)
+    assert bootstrap.draw_patient_resamples(patient_count=100, resample_count=3000, seed=1).shape == (
+        3000,
+        100,
+    )
