@@ -1,0 +1,86 @@
+@startuml evaluation
+' I am showing how every model family is evaluated on patients it never saw.
+' The first two black boxes are where the steps of one model diagram of this folder run once per family, its training steps
+' in the first and its held-out steps in the second.
+' The third black box is where the steps of evaluation_scoring.puml run.
+' Every fitting step stays inside the training rows of a fold (Vabalas et al. 2019 https://doi.org/10.1371/journal.pone.0224365).
+' Ten folds follow Kohavi 1995 in the IJCAI proceedings (p. 1137) and Rodriguez et al. 2010 https://doi.org/10.1109/tpami.2009.187 (p. 575).
+' Ten repetitions follow Steyerberg et al. 2001 https://doi.org/10.1016/S0895-4356(01)00341-9 (p. 778).
+' The target is rescaled linearly because a linear rescaling leaves no retransformation bias.
+' Each fold is saved the moment it finishes so a stopped run loses at most one fold.
+' The bias is shown by Duan 1983 https://doi.org/10.1080/01621459.1983.10478017 (p. 606).
+!include style.iuml
+skinparam swimlaneWidth 390
+<style>
+activityDiagram {
+  activity {
+    MinimumWidth 305
+  }
+}
+</style>
+title Evaluating every model family on patients it never saw
+
+|All patients|
+start
+-> <size:2> </size>;
+:<b><size:18>Reading the patients' answers</size></b>
+• 543 patients, every PDI item answered
+• the PDI total taken as the outcome
+!ifdef THESIS
+• every predictor that does
+<color:#FFFFFF>•</color> not itself measure disability
+• requirements DATA-1 and DATA-2;
+!else
+• every predictor that does
+<color:#FFFFFF>•</color> not itself measure disability;
+!endif
+-> <size:2> </size>;
+:<b><size:18>Splitting into folds</size></b>
+• 10 folds of patients, redrawn 10 times
+!ifdef THESIS
+• the same folds for every
+<color:#FFFFFF>•</color> family, from one fixed seed
+• requirement MODEL-1;
+!else
+• the same folds for every
+<color:#FFFFFF>•</color> family, from one fixed seed;
+!endif
+-> <size:24> </size>\n<size:8> </size>;
+repeat
+|<color:#40A0FF>■</color> Training rows of a fold|
+-> <size:2> </size>;
+TRAINING:<b><size:18>Standardising the outcome</size></b>
+• outcome scaled by the mean and
+<color:#40A0FF>•</color> spread of the training rows
+• the same scaling for every family;
+-> <size:2> </size>;
+#black:<color:#40A0FF><size:18>■</size></color> <color:white><b><size:18>Fitting each model family</size></b></color>
+!ifdef THESIS
+<color:white>• runs the family figure's training steps</color>
+<color:white>• requirement MODEL-5</color>;
+!else
+<color:white>• runs the family figure's training steps</color>;
+!endif
+-> <size:20> </size>\nthe fitted model;
+|<color:#FFA020>●</color> Held-out patients of a fold|
+#black:<color:#FFA020><size:18>●</size></color> <color:white><b><size:18>Predicting held-out patients</size></b></color>
+<color:white>• runs the family figure's held-out steps</color>;
+-> <size:2> </size>;
+HELDOUT:<b><size:18>Collecting predictions</size></b>
+• each prediction stored by patient
+• the training rows' mean
+<color:#FFA020>•</color> predicted as a baseline
+!ifdef THESIS
+• requirement MODEL-7;
+!else
+• saved fold by fold
+<color:#FFA020>•</color> with the fitted model;
+!endif
+repeat while (another fold left?) is (yes\n) not (no)
+-> <size:24> </size>\n<size:8> </size>;
+|All patients|
+#black:<color:white><b><size:18>Scoring all predictions</size></b></color>
+<color:white>• runs the steps of the scoring figure</color>;
+-> <size:2> </size>;
+stop
+@enduml

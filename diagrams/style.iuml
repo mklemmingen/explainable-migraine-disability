@@ -1,0 +1,39 @@
+' I am giving every activity diagram of this repository one look.
+' Blue marks a step that sees the training rows of a fold only.
+' Orange marks a step on the held-out patients of a fold.
+' Every coloured box keeps a black outline so the diagram reads in greyscale print.
+!define TRAINING #40A0FF
+!define HELDOUT #FFA020
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam ArrowThickness 2.5
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor black
+skinparam ActivityBorderThickness 1.5
+skinparam ActivityFontSize 15
+skinparam ActivityStartColor black
+skinparam ActivityEndColor black
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor black
+skinparam ActivityDiamondFontSize 15
+skinparam ArrowFontSize 15
+skinparam SwimlaneTitleFontSize 16
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor black
+skinparam SwimlaneBorderThickness 1
+skinparam TitleFontSize 18
+skinparam TitleFontStyle bold
+skinparam roundCorner 20
+skinparam wrapWidth 2000
+' I am padding every box so no text touches its border.
+<style>
+activityDiagram {
+  activity {
+    Padding 14
+    MinimumWidth 320
+  }
+}
+</style>

@@ -5,10 +5,13 @@ with that code's own numbers, produced by the R scripts in `tests/oracles/`.
 """
 
 import warnings
+
+import numpy as np
 import pytest
 
 from explainable_migraine_disability import (
     bootstrap,
+    evaluation,
     frame,
     mirror,
 )
@@ -37,6 +40,16 @@ def test_data_1_the_cohort_holds_the_migraine_patients_with_all_seven_index_item
 def test_data_2_a_disability_question_never_enters_the_predictors():
     with pytest.raises(ValueError, match="role excluded"):
         frame.check_no_disability_item_among_predictors(["demo_age_years", "sf12_01_general_health"])
+
+
+def test_model_1_each_patient_is_held_out_once_in_each_of_10_repetitions_of_10_folds():
+    folds = evaluation.make_the_folds(patient_count=103, seed=1)
+    assert len(folds) == evaluation.FOLD_COUNT * evaluation.REPEAT_COUNT == 100
+    for repeat in range(evaluation.REPEAT_COUNT):
+        held_out = np.concatenate([fold.test_positions for fold in folds if fold.repeat == repeat])
+        assert sorted(held_out) == list(range(103))
+    for fold in folds:
+        assert not set(fold.train_positions) & set(fold.test_positions)
 
 
 def test_eval_3_an_interval_needs_at_least_3000_patient_resamples():
