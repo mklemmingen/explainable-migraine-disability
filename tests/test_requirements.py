@@ -15,6 +15,7 @@ from explainable_migraine_disability import (
     frame,
     mirror,
 )
+from explainable_migraine_disability import preprocessing as pre
 
 
 def quietly(call, *arguments, **options):
@@ -50,6 +51,18 @@ def test_model_1_each_patient_is_held_out_once_in_each_of_10_repetitions_of_10_f
         assert sorted(held_out) == list(range(103))
     for fold in folds:
         assert not set(fold.train_positions) & set(fold.test_positions)
+
+
+def test_eval_2_filling_and_scaling_learn_from_the_training_rows_only():
+    preparation = pre.Preparation(pre.ENCODING_METRIC, "median", pre.SCALING_STANDARD)
+    train = np.array([[1.0, 0.0], [3.0, 0.0], [5.0, 1.0]])
+    prepared = pre.prepare_the_rows(
+        train, np.array([[np.nan, 9.0]]), preparation, ((1, 2, 3, 4), None), seed=0
+    )
+    assert prepared.train.mean(axis=0) == pytest.approx([0, 0], abs=1e-12)
+    assert prepared.other[0, 0] == pytest.approx(
+        0.0
+    )  # The training median 3, standardised by the training rows.
 
 
 def test_eval_3_an_interval_needs_at_least_3000_patient_resamples():
