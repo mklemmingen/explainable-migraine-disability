@@ -1,0 +1,17 @@
+# The R environment that computes the authors' reference values frozen in the tests. conda-forge only.
+# Rebuild it byte for byte from the lock file:
+#   conda create -n emd-r --override-channels -c conda-forge --file tests/oracles/conda-linux-64.lock
+# This file lists what the lock file pins, for reading.
+name: emd-r
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - r-base=4.4.3
+  - r-aleplot=1.1
+  - r-jsonlite
+  - r-remotes
+  - c-compiler
+  - cxx-compiler
+  - fortran-compiler
+  - make

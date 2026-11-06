@@ -14,6 +14,7 @@ from explainable_migraine_disability import (
     evaluation,
     frame,
     mirror,
+    scoring,
 )
 from explainable_migraine_disability import preprocessing as pre
 
@@ -51,6 +52,21 @@ def test_model_1_each_patient_is_held_out_once_in_each_of_10_repetitions_of_10_f
         assert sorted(held_out) == list(range(103))
     for fold in folds:
         assert not set(fold.train_positions) & set(fold.test_positions)
+
+
+def test_eval_1_the_scores_report_mean_and_median_and_the_calibration_error_matches_the_authors_loess():
+    target = np.linspace(0, 70, 41)
+    summary = scoring.score_the_repeats(target, np.vstack([target - 2, target + 4, target + 30]))
+    assert summary.mean.calibration_in_the_large_points == pytest.approx((2 - 4 - 30) / 3)
+    assert summary.median.mae_points == pytest.approx(4)
+    # Austin and Steyerberg's appendix code (p. 4065), run in R 4.4.3, gives an ICI of 3.172424 and an E90 of
+    # 6.479854 points on these data (tests/oracles/calibration_ici.R).
+    generator = np.random.default_rng(3)
+    predictions = generator.uniform(0, 70, 300)
+    outcome = np.clip(5 + 0.85 * predictions + generator.normal(0, 8, 300), 0, 70)
+    assert scoring.estimate_the_calibration_errors(outcome, predictions) == pytest.approx(
+        (3.172424, 6.479854), abs=1e-6
+    )
 
 
 def test_eval_2_filling_and_scaling_learn_from_the_training_rows_only():
