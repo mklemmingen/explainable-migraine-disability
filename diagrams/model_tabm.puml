@@ -1,0 +1,59 @@
+@startuml model_tabm
+' I am showing how TabM is fitted and predicts inside one fold of the evaluation.
+' TabM and its search space follow Gorishniy et al. 2025 at ICLR (Table 6 on p. 21), with 50 drawn settings, the lower end of its range (p. 18).
+' Early stopping follows the same paper (p. 18).
+' Networks are trained on standardised labels after Holzmueller et al. 2024 https://doi.org/10.52202/079017-0837 (p. 7).
+' Quantile or standard scaling is searched as TabArena does for its linear model (Erickson et al. 2025 https://doi.org/10.52202/085713-0519).
+' The batch of 256 follows Holzmueller et al. 2024 https://doi.org/10.52202/079017-0837 (Table C.7 on p. 42 of arXiv:2407.04491v3).
+' Categorical answers get a category as in Jaeger et al. 2021 https://doi.org/10.3389/fdata.2021.693674 (p. 5).
+' Constant imputation is consistent for prediction (Josse et al. 2024 https://doi.org/10.1007/s00362-024-01550-4).
+!include style.iuml
+<style>
+activityDiagram {
+  activity {
+    MinimumWidth 390
+  }
+}
+</style>
+title Fitting and predicting <color:#009E73>▲</color> TabM in one fold
+
+|<color:#40A0FF>■</color> Training rows of the fold|
+start
+-> <size:2> </size>;
+TRAINING:<b><size:18>Searching the configuration</size></b>
+• the package's default settings,
+<color:#40A0FF>•</color> then 50 drawn at random
+• 32 multilayer perceptrons that share most weights
+• 1 to 5 layers of 64 to 1024 units
+• dropout, learning rate and weight decay drawn
+• answers coded as numbers or as one
+<color:#40A0FF>•</color> 0/1 column per answer (one-hot)
+• missing answers filled by a constant or a model
+• a missing categorical answer
+<color:#40A0FF>•</color> filled with one of its answers
+• predictors as quantiles or standardised
+• each candidate scored by mean squared error
+!ifdef THESIS
+• scored in an inner 5-fold cross-validation
+• requirement EVAL-2;
+!else
+• scored in an inner 5-fold cross-validation;
+!endif
+-> <size:2> </size>;
+TRAINING:<b><size:18>Fitting the network</size></b>
+• predictors scaled with the training rows
+• best configuration refitted on all training rows
+• early stopping on a held-back fifth
+• 256 patients per batch;
+-> <size:20> </size>\nthe fitted model;
+|<color:#FFA020>●</color> Held-out patients of the fold|
+HELDOUT:<b><size:18>Preparing the held-out patients</size></b>
+• filled, encoded and scaled
+• with values learned from the training rows;
+-> <size:2> </size>;
+HELDOUT:<b><size:18>Predicting the Pain Disability Index total</size></b>
+• the average of the 32 networks per patient
+• saved with the configuration that was chosen;
+-> <size:2> </size>;
+stop
+@enduml
