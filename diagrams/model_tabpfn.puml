@@ -1,0 +1,28 @@
+@startuml model_tabpfn
+' I am showing how TabPFN predicts inside one fold of the evaluation.
+' TabPFN runs at its defaults as its authors report it (Hollmann et al. 2025 https://doi.org/10.1038/s41586-024-08328-6 p. 4).
+!include style.iuml
+<style>
+activityDiagram {
+  activity {
+    MinimumWidth 390
+  }
+}
+</style>
+title Predicting with <color:#6250D6>★</color> TabPFN in one fold
+
+|<color:#40A0FF>■</color> Training rows of the fold|
+start
+-> <size:2> </size>;
+TRAINING:<b><size:18>Passing the training rows as context</size></b>
+• network pretrained on synthetic datasets
+• no weights updated on these patients
+• missing answers left for the network to treat
+• the package's default settings used;
+-> <size:20> </size>\nthe training rows;
+|<color:#FFA020>●</color> Held-out patients of the fold|
+HELDOUT:<b><size:18>Predicting the Pain Disability Index total</size></b>
+• one forward pass for all held-out patients;
+-> <size:2> </size>;
+stop
+@enduml
