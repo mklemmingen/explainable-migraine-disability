@@ -1,0 +1,18 @@
+# I am fixing one seed for the whole study, so every rerun draws the same folds and the same resamples.
+seed = 20260905
+
+# The dropout classifier.
+fold_count = 5
+logistic_inverse_penalty = 0.1  # Chosen. A strong penalty keeps the classifier stable on a few hundred rows.
+
+# The resamples of patients and the permutations of the dropout label.
+resample_count = 4000
+permutation_count = 500
+
+# The column screen before the classifier.
+observed_share_minimum = 0.5  # Chosen. A column enters only when more than half of the dropouts answered it.
+empty_rate_difference_maximum = 0.05  # Chosen. A larger gap in empty cells marks a question one group never saw.
+missingness_separation_maximum = 0.45  # Chosen. A column whose gaps alone reach an AUC beyond 0.95 carries the label.
+
+# Above this AUC the screen has left a column that encodes the label itself.
+leak_alarm_auc = 0.95
