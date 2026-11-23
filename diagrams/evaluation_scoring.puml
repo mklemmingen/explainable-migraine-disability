@@ -1,0 +1,73 @@
+@startuml evaluation_scoring
+' I am showing how the collected predictions of every model family are scored once all folds of all repetitions have run.
+' The mean over repetitions follows Collins et al. 2024 https://doi.org/10.1136/bmj-2023-074819 (p. 7).
+' Intervals come from resampling whole patients at least 3000 times after Andrews and Buchinsky 2000 https://doi.org/10.1111/1468-0262.00092.
+' The same count rests on Jonsson and Nyberg 2022 https://doi.org/10.1002/psp4.12790.
+' The predictions stay fixed while patients are resampled after Tsamardinos et al. 2018 https://doi.org/10.1007/s10994-018-5714-4.
+' The optimism-corrected bootstrap follows Collins et al. 2024 (Box 2) and Steyerberg et al. 2001 https://doi.org/10.1016/s0895-4356(01)00341-9.
+' Copies of one patient stay in one inner fold after Varoquaux et al. 2017 https://doi.org/10.1016/j.neuroimage.2016.10.038 (p. 166).
+!include style.iuml
+<style>
+activityDiagram {
+  activity {
+    MinimumWidth 441
+  }
+}
+</style>
+title Scoring the predictions of every model family
+
+|All patients|
+start
+-> <size:2> </size>;
+:<b><size:18>Scoring each repetition</size></b>
+• R² and mean absolute error in PDI points computed
+• calibration slope and calibration-in-the-large computed
+• integrated calibration index and E90 from a loess curve
+• E90 as the 90th percentile of
+<color:#FFFFFF>•</color> its distance from the diagonal
+• mean over 10 repetitions with its Monte Carlo error
+!ifdef THESIS
+• the median reported beside each mean
+• requirement EVAL-1;
+!else
+• the median reported beside each mean;
+!endif
+-> <size:2> </size>;
+:<b><size:18>Resampling patients</size></b>
+• patients resampled at least 3,000 times, predictions fixed
+• 95 percent intervals from the resampled percentiles
+!ifdef THESIS
+• differences between families taken on the same resamples
+• requirements EVAL-3 and MODEL-6;
+!else
+• differences between families taken on the same resamples;
+!endif
+-> <size:2> </size>;
+:<b><size:18>Correcting for optimism</size></b>
+• 500 bootstrap samples of patients
+• every step refitted in each sample
+• a patient drawn twice kept in one inner fold
+• so no patient is both trained on and tested
+• done for R² and the calibration slope
+• the .632+ estimate of R² beside it
+• each patient's spread of predictions
+<color:#FFFFFF>•</color> across the refitted models
+!ifdef THESIS
+• for the <color:#AA3377>●</color> elastic net only
+• requirement MODEL-8;
+!else
+• for the <color:#AA3377>●</color> elastic net only;
+!endif
+-> <size:2> </size>;
+:<b><size:18>Recording the run</size></b>
+• estimates saved with their intervals and patient counts
+!ifdef THESIS
+• the chosen settings of every fitted model saved
+• requirement EVAL-1;
+!else
+• the chosen settings of every fitted model saved
+• input hash and commit;
+!endif
+-> <size:2> </size>;
+stop
+@enduml

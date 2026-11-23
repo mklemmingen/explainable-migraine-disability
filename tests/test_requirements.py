@@ -4,6 +4,7 @@ The tests run on the synthetic stand-in and need no data. Where an author publis
 with that code's own numbers, produced by the R scripts in `tests/oracles/`.
 """
 
+import importlib.util
 import warnings
 
 import numpy as np
@@ -17,6 +18,7 @@ from explainable_migraine_disability import (
     scoring,
 )
 from explainable_migraine_disability import preprocessing as pre
+from explainable_migraine_disability.record import finish_the_run, save_an_array, start_the_run
 
 
 def quietly(call, *arguments, **options):
@@ -26,8 +28,26 @@ def quietly(call, *arguments, **options):
         return call(*arguments, **options)
 
 
+def load_the_study(folder: str):
+    path = mirror.REPOSITORY_ROOT / "studies" / folder / "study.py"
+    spec = importlib.util.spec_from_file_location(f"study_{folder}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def stand_in() -> mirror.Mirror:
     return quietly(mirror.read_the_mirror, mirror.REPOSITORY_ROOT / "tests" / "absent.csv")
+
+
+def write_a_benchmark_run(output_root, arm, predictions):
+    """I am writing a finished benchmark run with given predictions, as study 02 leaves it."""
+    stand = stand_in()
+    run = start_the_run(f"02_families_{arm}", stand.is_synthetic, stand.input_sha256, output_root)
+    for repeat, row in enumerate(predictions):
+        save_an_array(run, f"oof_predictions_repeat_{repeat:03d}", row)
+    finish_the_run(run, {"arm": arm, "repeats_saved": list(range(len(predictions)))})
+    return run.folder
 
 
 def test_data_1_the_cohort_holds_the_migraine_patients_with_all_seven_index_items():
@@ -52,6 +72,25 @@ def test_model_1_each_patient_is_held_out_once_in_each_of_10_repetitions_of_10_f
         assert sorted(held_out) == list(range(103))
     for fold in folds:
         assert not set(fold.train_positions) & set(fold.test_positions)
+
+
+def test_model_6_two_families_are_compared_on_the_same_patient_resamples(tmp_path):
+    outcome = quietly(lambda: frame.build_the_model_frame(stand_in()).outcome.to_numpy(float))
+    generator = np.random.default_rng(41)
+    folders = [
+        write_a_benchmark_run(
+            tmp_path / "in", "elastic_net", outcome + generator.normal(0, 2, (3, len(outcome)))
+        ),
+        write_a_benchmark_run(
+            tmp_path / "in", "random_forest", outcome + generator.normal(0, 9, (3, len(outcome)))
+        ),
+        write_a_benchmark_run(tmp_path / "in", "training_mean", np.full((3, len(outcome)), outcome.mean())),
+    ]
+    estimates = quietly(load_the_study("03_scores").main, folders, output_root=tmp_path / "out")
+    scores = estimates["scores"]
+    difference = estimates["paired_r2_differences"]["elastic_net_minus_random_forest"]
+    assert difference["mean"] == scores["elastic_net"]["r2"]["mean"] - scores["random_forest"]["r2"]["mean"]
+    assert difference["mean_interval"][0] > 0
 
 
 def test_eval_1_the_scores_report_mean_and_median_and_the_calibration_error_matches_the_authors_loess():

@@ -1,0 +1,5 @@
+# I am fixing one seed for the whole study so every rerun draws the same patient resamples.
+seed = 20260905
+
+# I choose 4000, above the minimum of 3000, so each 95 percent limit carries a smaller Monte Carlo error.
+resample_count = 4000
