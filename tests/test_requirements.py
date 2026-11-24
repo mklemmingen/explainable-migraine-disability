@@ -4,14 +4,19 @@ The tests run on the synthetic stand-in and need no data. Where an author publis
 with that code's own numbers, produced by the R scripts in `tests/oracles/`.
 """
 
+import functools
 import importlib.util
 import warnings
 
 import numpy as np
 import pytest
+import support
+from sklearn.neighbors import KNeighborsRegressor
 
 from explainable_migraine_disability import (
+    arms,
     bootstrap,
+    elastic_net,
     evaluation,
     frame,
     mirror,
@@ -38,6 +43,16 @@ def load_the_study(folder: str):
 
 def stand_in() -> mirror.Mirror:
     return quietly(mirror.read_the_mirror, mirror.REPOSITORY_ROOT / "tests" / "absent.csv")
+
+
+def planted_signal(patient_count: int, seed: int):
+    generator = np.random.default_rng(seed)
+    predictors = generator.normal(size=(patient_count, 6))
+    predictors[:, 5] = generator.integers(1, 6, patient_count)  # One ordered answer with five levels.
+    outcome = 30 + 5 * predictors[:, 0] - 4 * predictors[:, 1] + 2 * (predictors[:, 5] >= 4)
+    outcome = outcome + generator.normal(0, 2, patient_count)
+    predictors[generator.random(predictors.shape) < 0.05] = np.nan
+    return predictors, outcome
 
 
 def write_a_benchmark_run(output_root, arm, predictions):
@@ -74,6 +89,16 @@ def test_model_1_each_patient_is_held_out_once_in_each_of_10_repetitions_of_10_f
         assert not set(fold.train_positions) & set(fold.test_positions)
 
 
+def test_model_5_one_family_of_each_category_is_compared_and_the_linear_one_finds_a_planted_signal():
+    assert arms.FAMILIES == ("elastic_net", "random_forest", "gradient_boosting", "tabm", "tabpfn_default")
+    predictors, outcome = planted_signal(150, seed=8)
+    levels = (None,) * 5 + ((1, 2, 3, 4, 5),)
+    fit = functools.partial(elastic_net.fit_and_predict_elastic_net, levels=levels, lasso_path_length=3)
+    folds = evaluation.make_the_folds(len(outcome), seed=8, repeat_count=1)
+    result = support.evaluate_out_of_fold(predictors, outcome, fit, folds, seed=8)
+    assert scoring.score_the_repeats(outcome, result.predictions).mean.r2 > 0.6
+
+
 def test_model_6_two_families_are_compared_on_the_same_patient_resamples(tmp_path):
     outcome = quietly(lambda: frame.build_the_model_frame(stand_in()).outcome.to_numpy(float))
     generator = np.random.default_rng(41)
@@ -91,6 +116,31 @@ def test_model_6_two_families_are_compared_on_the_same_patient_resamples(tmp_pat
     difference = estimates["paired_r2_differences"]["elastic_net_minus_random_forest"]
     assert difference["mean"] == scores["elastic_net"]["r2"]["mean"] - scores["random_forest"]["r2"]["mean"]
     assert difference["mean_interval"][0] > 0
+
+
+def test_model_7_the_baseline_predicts_the_training_fold_mean_on_the_same_folds():
+    outcome = np.arange(50.0)
+    folds = evaluation.make_the_folds(len(outcome), seed=3, repeat_count=1)
+    result = support.evaluate_out_of_fold(
+        np.zeros((50, 2)), outcome, evaluation.predict_the_training_mean, folds, seed=3
+    )
+    for fold in folds:
+        assert result.predictions[0, fold.test_positions] == pytest.approx(
+            outcome[fold.train_positions].mean()
+        )
+
+
+def test_model_8_the_optimism_bootstrap_corrects_a_memorising_model_far_below_its_apparent_fit():
+    generator = np.random.default_rng(21)
+    predictors, outcome = generator.normal(size=(80, 3)), generator.normal(35, 13, 80)
+
+    def memorise(rows, seed):
+        model = KNeighborsRegressor(n_neighbors=1).fit(rows.train_predictors, rows.train_outcome)
+        return evaluation.FoldFit(predictions=model.predict(rows.test_predictors))
+
+    correction = support.correct_for_optimism(predictors, outcome, memorise, seed=21, resample_count=30)
+    assert correction.apparent_r2 > 0.99
+    assert correction.corrected_r2 < 0.5
 
 
 def test_eval_1_the_scores_report_mean_and_median_and_the_calibration_error_matches_the_authors_loess():
