@@ -1,0 +1,69 @@
+@startuml importance
+' I am showing how the predictors of one fitted model are ranked and how their effects are traced in one fold.
+' Shuffling over every pair of held-out patients follows Fisher and Rudin and Dominici 2019 in JMLR volume 20 (p. 8 of arXiv:1801.01489v5).
+' Removing a block and refitting follows Lei et al. 2018 https://doi.org/10.1080/01621459.2017.1307116.
+' Hooker and Mentch and Zhou 2021 https://doi.org/10.1007/s11222-021-10057-z (p. 4) ask for refitting beside shuffling,
+' and a single item's correlated partners take its place when it alone is refitted out (p. 11).
+' Leaving correlated features out together follows Verdinelli and Wasserman 2024 https://doi.org/10.1214/24-sts937 (p. 10 of arXiv:2303.05981v1).
+' Blocks as groups follow Au et al. 2022 https://doi.org/10.1007/s10618-022-00840-5.
+' Accumulated local effects follow Apley and Zhu 2020 https://doi.org/10.1111/rssb.12377 on the training rows, and a
+' nominal question's codes are ordered as in their Appendix E (pp. 40 and 41 of arXiv:1612.08468v2).
+!include style.iuml
+<style>
+activityDiagram {
+  activity {
+    MinimumWidth 456
+  }
+}
+</style>
+title Ranking the predictors of one fitted model in one fold
+
+|<color:#40A0FF>■</color> Training rows of the fold|
+start
+-> <size:2> </size>;
+TRAINING:<b><size:18>Rebuilding the fold</size></b>
+• the fold's patients and seed
+<color:#40A0FF>•</color> taken from the family comparison
+• the chosen filling, encoding and scaling refitted
+• the saved model loaded or the <color:#AA3377>●</color> elastic net refitted;
+-> <size:20> </size>\nthe rebuilt model;
+|<color:#FFA020>●</color> Held-out patients of the fold|
+HELDOUT:<b><size:18>Checking the rebuilt model</size></b>
+• its predictions must match the saved predictions
+• a fold that does not match stops with an error;
+-> <size:20> </size>\na fold that matches;
+|<color:#40A0FF>■</color> Training rows of the fold|
+TRAINING:<b><size:18>Tracing each effect</size></b>
+• each patient's answer moved to the
+<color:#40A0FF>•</color> next lower and next higher answer
+• a nominal question's codes ordered
+<color:#40A0FF>•</color> by how alike their rows are
+• a nominal question set to the codes next to its own
+• accumulated local effects (ALE) summed from these changes
+• the effect's direction as the change from
+<color:#40A0FF>•</color> the lower to the upper quartile of answers
+• an effect per code kept for a nominal question;
+-> <size:2> </size>;
+TRAINING:<b><size:18>Refitting without each survey block</size></b>
+!ifdef THESIS
+• the chosen configuration fitted again without the block
+• requirement MODEL-3;
+!else
+• the chosen configuration fitted again without the block;
+!endif
+-> <size:20> </size>\nthe refitted models;
+|<color:#FFA020>●</color> Held-out patients of the fold|
+HELDOUT:<b><size:18>Measuring the rise in error</size></b>
+• each answer swapped between every pair of patients
+• a nominal question's columns swapped together
+• each block swapped whole between every pair
+• each refit without a block predicts the patients
+!ifdef THESIS
+• squared error per patient saved for every predictor
+• requirement MODEL-3;
+!else
+• squared error per patient saved for every predictor;
+!endif
+-> <size:2> </size>;
+stop
+@enduml
