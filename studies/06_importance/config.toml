@@ -1,0 +1,10 @@
+# I am rebuilding the folds of the study 02_families, so I take its seed.
+seed = 20260905
+
+# Chosen before any rebuild. A model fitted on the CPU rebuilds to the same digits. A model fitted on a graphics
+# card may differ in its last digits when it predicts on another device of the same model.
+tolerance_points_cpu = 1e-6
+tolerance_points_gpu = 0.01
+# A different model of graphics card adds and rounds in another order. A rebuild on such a card is held to this
+# tolerance, which is set before any rebuild on it. The run records that this tolerance applied.
+tolerance_points_another_card = 0.05

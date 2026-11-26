@@ -6,6 +6,7 @@ with that code's own numbers, produced by the R scripts in `tests/oracles/`.
 
 import functools
 import importlib.util
+import tomllib
 import warnings
 
 import numpy as np
@@ -19,7 +20,9 @@ from explainable_migraine_disability import (
     elastic_net,
     evaluation,
     frame,
+    importance,
     mirror,
+    random_forest,
     scoring,
 )
 from explainable_migraine_disability import preprocessing as pre
@@ -87,6 +90,38 @@ def test_model_1_each_patient_is_held_out_once_in_each_of_10_repetitions_of_10_f
         assert sorted(held_out) == list(range(103))
     for fold in folds:
         assert not set(fold.train_positions) & set(fold.test_positions)
+
+
+def test_model_3_every_predictor_and_block_is_measured_and_the_effects_match_aleplot(tmp_path):
+    levels = frame.read_the_ordered_levels(list(frame.build_the_model_frame(stand_in()).predictors))
+    fit = functools.partial(random_forest.fit_and_predict_random_forest, levels=levels, configuration_count=1)
+    stand = stand_in()
+    built = frame.build_the_model_frame(stand)
+    seed = tomllib.loads((mirror.REPOSITORY_ROOT / "studies" / "06_importance" / "config.toml").read_text())[
+        "seed"
+    ]
+    fold = evaluation.make_the_folds(len(built.outcome), seed)[0]
+    predictors, outcome = built.predictors.to_numpy(float), built.outcome.to_numpy(float)
+    run = start_the_run("02_families_random_forest", stand.is_synthetic, stand.input_sha256, tmp_path / "in")
+    fitted = quietly(evaluation.evaluate_one_fold, predictors, outcome, fit, fold, seed)
+    load_the_study("02_families").save_one_fold(run, "random_forest", fold, fitted, len(outcome))
+    finish_the_run(run, {"arm": "random_forest", "folds_saved": [[0, 0]]})
+    estimates = quietly(load_the_study("06_importance").main, "random_forest", run.folder, tmp_path)
+    measured = estimates["folds"][0]
+    assert measured["rebuild_difference_points"] <= 1e-6
+    assert len(measured["rise_by_switching"]) == len(estimates["predictors"])
+    assert sum(measured["group_sizes"]) == estimates["predictor_columns"]
+    # ALEPlot 1.1, Apley's own R package, gives these centred effects (tests/oracles/ale_curve.R).
+    generator = np.random.default_rng(7)
+    answer = generator.integers(0, 5, 300).astype(float)
+    rows = np.c_[answer, answer + generator.normal(0, 1, 300), generator.normal(0, 1, 300)]
+    grid = importance.place_the_grid(rows[:, 0])
+    cells = importance.find_the_neighbouring_answers(rows[:, 0], grid)
+    changed = importance.set_the_answers(rows, 0, grid, *cells)
+    known = 2 * changed[:, 0] ** 2 - changed[:, 0] * changed[:, 1] + np.sin(changed[:, 2])
+    curves = importance.place_the_predictions(known, *cells, len(rows), len(grid))
+    effects, _ = importance.accumulate_local_effects(curves, rows[:, 0], grid)
+    assert effects == pytest.approx([-7.060233, -5.465854, -1.508866, 5.870940, 15.875393], abs=1e-6)
 
 
 def test_model_5_one_family_of_each_category_is_compared_and_the_linear_one_finds_a_planted_signal():
