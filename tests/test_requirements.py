@@ -24,6 +24,7 @@ from explainable_migraine_disability import (
     mirror,
     random_forest,
     scoring,
+    stability,
 )
 from explainable_migraine_disability import preprocessing as pre
 from explainable_migraine_disability.record import finish_the_run, save_an_array, start_the_run
@@ -65,6 +66,41 @@ def write_a_benchmark_run(output_root, arm, predictions):
     for repeat, row in enumerate(predictions):
         save_an_array(run, f"oof_predictions_repeat_{repeat:03d}", row)
     finish_the_run(run, {"arm": arm, "repeats_saved": list(range(len(predictions)))})
+    return run.folder
+
+
+def write_an_importance_run(output_root, arm, order):
+    """I am writing a finished importance run of two repeats whose rises follow a given order."""
+    stand = stand_in()
+    patient_count = len(frame.build_the_model_frame(stand).outcome)
+    seed = tomllib.loads((mirror.REPOSITORY_ROOT / "studies" / "06_importance" / "config.toml").read_text())[
+        "seed"
+    ]
+    run = start_the_run(f"06_importance_{arm}", stand.is_synthetic, stand.input_sha256, output_root)
+    generator = np.random.default_rng(len(arm))
+    folds = []
+    for fold in evaluation.make_the_folds(patient_count, seed, repeat_count=2):
+        name = evaluation.fold_name(fold.repeat, fold.number)
+        outcome = generator.normal(30, 10, len(fold.test_positions))
+        rises = np.asarray(order, float)[:, None] + generator.normal(0, 0.01, (len(order), len(outcome)))
+        save_an_array(run, f"test_positions_{name}", fold.test_positions)
+        save_an_array(run, f"test_outcome_{name}", outcome)
+        save_an_array(run, f"reference_predictions_{name}", outcome - 1.0)
+        save_an_array(run, f"switched_squared_error_{name}", rises + 1.0)
+        folds.append(
+            {
+                "repeat": fold.repeat,
+                "fold": fold.number,
+                "groups": ["first block", "second block"],
+                "group_sizes": [2, 3],
+                "group_rise_by_switching": [1.0, 2.0],
+                "group_rise_by_refitting": [3.0, 0.5],
+                "change_over_the_quartiles": [2.0] * len(order),
+                "direction": [1.0] * len(order),
+                "effect_size": [[0.5, -1.0, 1.0]] * len(order),
+            }
+        )
+    finish_the_run(run, {"arm": arm, "folds": folds})
     return run.folder
 
 
@@ -122,6 +158,27 @@ def test_model_3_every_predictor_and_block_is_measured_and_the_effects_match_ale
     curves = importance.place_the_predictions(known, *cells, len(rows), len(grid))
     effects, _ = importance.accumulate_local_effects(curves, rows[:, 0], grid)
     assert effects == pytest.approx([-7.060233, -5.465854, -1.508866, 5.870940, 15.875393], abs=1e-6)
+
+
+def test_model_4_the_rank_correlation_finds_identical_orders_identical_and_nogueira_matches_its_code(
+    tmp_path,
+):
+    order = np.arange(15)[::-1]
+    folders = [
+        write_an_importance_run(tmp_path, "elastic_net", order),
+        write_an_importance_run(tmp_path, "random_forest", order),
+        write_an_importance_run(tmp_path, "tabm", order[::-1]),
+    ]
+    measures = quietly(load_the_study("07_stability").main, folders, tmp_path)["measures"]["switching"]
+    assert measures["between_families"]["elastic_net | random_forest"]["spearman"] > 0.99
+    assert measures["between_families"]["elastic_net | tabm"]["spearman"] < -0.99
+    assert measures["between_resamples"]["elastic_net"]["spearman_mean"] > 0.99
+    # Nogueira et al.'s own Python (github.com/nogueirs/JMLR2018 at commit e3a0566) gives these values.
+    generator = np.random.default_rng(5)
+    selected = (generator.random((10, 40)) < np.linspace(0.9, 0.05, 40)).astype(int)
+    assert stability.estimate_its_interval(selected) == pytest.approx(
+        (0.262873, 0.189233, 0.336513), abs=1e-6
+    )
 
 
 def test_model_5_one_family_of_each_category_is_compared_and_the_linear_one_finds_a_planted_signal():

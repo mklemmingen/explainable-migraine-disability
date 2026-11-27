@@ -1,0 +1,5 @@
+# I am fixing one seed for the whole study so every rerun draws the same patient resamples.
+seed = 20260905
+
+# The same number of patient resamples as the intervals of the study 03_scores.
+resample_count = 4000
