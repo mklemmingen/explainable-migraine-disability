@@ -11,6 +11,19 @@ answers three research questions.
 
 Author: Martin Lauterbach (School of Informatics at Reutlingen University).
 
+## Studies
+
+The studies run in the order of their numbers. Number 05 is not used.
+
+- `studies/01_data` counts the cohort and its predictor columns and compares dropouts with completers.
+- `studies/02_families` runs the family benchmark for question 1, every family on the same patients and folds.
+- `studies/03_scores` scores every arm and the paired differences between the families.
+- `studies/04_optimism` corrects the apparent fit of the elastic net by the bootstrap and measures the instability
+  of its predictions.
+- `studies/06_importance` measures for question 3 how much each predictor matters to each family and in which
+  direction it moves a prediction.
+- `studies/07_stability` compares those rankings between families, repeats and patient resamples.
+
 ## Licence
 
 Code under MIT (`LICENSE`). Documentation and diagrams under CC BY 4.0 (`LICENSE-docs`).
