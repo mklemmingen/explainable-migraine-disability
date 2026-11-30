@@ -23,6 +23,8 @@ The studies run in the order of their numbers. Number 05 is not used.
 - `studies/06_importance` measures for question 3 how much each predictor matters to each family and in which
   direction it moves a prediction.
 - `studies/07_stability` compares those rankings between families, repeats and patient resamples.
+- `studies/08_fox_increment` measures for question 2 what catastrophizing, fear of attacks and depressiveness add to
+  each family out of fold, on the two predictor blocks of Fox et al.
 
 ## Licence
 

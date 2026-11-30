@@ -128,6 +128,19 @@ def test_model_1_each_patient_is_held_out_once_in_each_of_10_repetitions_of_10_f
         assert not set(fold.train_positions) & set(fold.test_positions)
 
 
+def test_model_2_the_gain_of_the_three_constructs_is_zero_for_a_model_that_ignores_them(
+    tmp_path, monkeypatch
+):
+    # The training-fold mean predicts the same for both blocks, so Model 2 can gain nothing over Model 1.
+    study = load_the_study("08_fox_increment")
+    monkeypatch.setattr(study, "choose_the_fit", lambda arm, levels: evaluation.predict_the_training_mean)
+    quietly(study.run, "elastic_net", 0, 2, tmp_path)
+    folder = next((tmp_path / "08_fox_increment_elastic_net_r000-002").iterdir())
+    gain = quietly(study.summarise, [folder], tmp_path)["gains"]["elastic_net"]
+    assert gain["gain"] == 0.0
+    assert gain["gain_interval"] == [0.0, 0.0]
+
+
 def test_model_3_every_predictor_and_block_is_measured_and_the_effects_match_aleplot(tmp_path):
     levels = frame.read_the_ordered_levels(list(frame.build_the_model_frame(stand_in()).predictors))
     fit = functools.partial(random_forest.fit_and_predict_random_forest, levels=levels, configuration_count=1)
