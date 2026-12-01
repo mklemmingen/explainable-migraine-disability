@@ -1,0 +1,35 @@
+@startuml cohort
+' I am showing which respondents of the survey form the cohort and how many each rule leaves out.
+' The rules run in the order of select_the_cohort in the frame module and the counts are those study 01 prints.
+' Each respondent left out is counted at the first rule it fails.
+' No step here sees a fold so every box stays black and white.
+!include style.iuml
+<style>
+activityDiagram {
+  activity {
+    MinimumWidth 309
+  }
+}
+</style>
+title Selecting the cohort
+
+start
+-> <size:2> </size>;
+:<b><size:18>Reading the survey</size></b>
+• 1,034 respondents of KS2023 read;
+-> <size:2> </size>;
+:<b><size:18>Keeping the migraine branch</size></b>
+• 263 left out, such as relatives
+• 771 kept;
+-> <size:2> </size>;
+:<b><size:18>Keeping an attack count</size></b>
+• 40 left out who gave
+<color:#FFFFFF>•</color> no number of attacks
+• 731 kept;
+-> <size:2> </size>;
+:<b><size:18>Keeping all seven PDI items</size></b>
+• 188 left out who answered no PDI item
+• 543 kept as the cohort;
+-> <size:2> </size>;
+stop
+@enduml
