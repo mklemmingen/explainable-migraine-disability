@@ -26,6 +26,11 @@ The studies run in the order of their numbers. Number 05 is not used.
 - `studies/08_fox_increment` measures for question 2 what catastrophizing, fear of attacks and depressiveness add to
   each family out of fold, on the two predictor blocks of Fox et al.
 
+Each study folder holds a README with its question, what it saves and the command that runs it, such as
+`uv run python studies/01_data/study.py`. PlantUML activity diagrams in `diagrams/` draw the model of each family and the
+steps of the evaluation and of the importance study. Steps on the training rows of a fold are blue, while steps on the
+held-out patients are orange.
+
 ## Licence
 
 Code under MIT (`LICENSE`). Documentation and diagrams under CC BY 4.0 (`LICENSE-docs`).
