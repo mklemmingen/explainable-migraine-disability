@@ -31,6 +31,21 @@ Each study folder holds a README with its question, what it saves and the comman
 steps of the evaluation and of the importance study. Steps on the training rows of a fold are blue, while steps on the
 held-out patients are orange.
 
+## Data
+
+The survey data stay with the data holder and never enter this repository. The survey is described by Fox et al. 2026
+(https://doi.org/10.1111/head.14988). The data holder reports written informed consent of every participant and an exemption
+from ethical review for anonymous questionnaires (Fox et al. 2026 p. 911).
+
+A private step turns the data holder's export into a frozen mirror, a fixed copy with English column names, because the
+export layout belongs to the data holder. This repository starts at that mirror. Its column names and the declared answers
+of each column are public as the data scheme of the package. To reproduce the results, a reader asks the data holder for the
+data, fits them to the scheme and saves them at `data/mirror.csv`. Git ignores `data/`. A mirror kept elsewhere is read from
+`data.csv` in the folder that `EMD_MIRROR_DIR` names.
+
+Without that file every study runs on a synthetic stand-in and warns on every load. The stand-in draws random answers within
+each column's declared set, so its outputs claim nothing. They go to `results-synthetic/` and never to `results/`.
+
 ## Licence
 
 Code under MIT (`LICENSE`). Documentation and diagrams under CC BY 4.0 (`LICENSE-docs`).
