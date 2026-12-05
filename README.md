@@ -46,6 +46,21 @@ data, fits them to the scheme and saves them at `data/mirror.csv`. Git ignores `
 Without that file every study runs on a synthetic stand-in and warns on every load. The stand-in draws random answers within
 each column's declared set, so its outputs claim nothing. They go to `results-synthetic/` and never to `results/`.
 
+## Setup
+
+```bash
+uv sync
+uv run ruff check .
+uv run pytest
+```
+
+The tests run on the synthetic stand-in and need no data. There is one test per requirement of the thesis, each named
+by its requirement, such as `test_model_3_...` for the predictor importance.
+
+Each method that its authors publish in code is checked against that code. Where the code is a maintained Python package
+the software calls it. Otherwise the authors' numbers are frozen in the tests as the reference. `tests/oracles/` holds the R
+scripts and the locked R environment that produced them.
+
 ## Running on a cluster
 
 Each study saves one fold or one bootstrap sample at a time, so its units run side by side. `dachs.py` runs them as Slurm
