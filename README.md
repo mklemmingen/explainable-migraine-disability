@@ -1,4 +1,9 @@
-# explainable-migraine-disability
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="explainable-migraine-disability" width="573">
+  </picture>
+</h1>
 
 A machine learning benchmark on one migraine survey. It predicts the Pain Disability Index total, a disability score from 0
 to 70, of 543 migraine patients out of fold, each patient by a model fitted without them. Five model families compete, the

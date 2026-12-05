@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="573" height="72" viewBox="0 0 573 72" role="img" aria-label="explainable-migraine-disability">
+  <line x1="29.2" y1="20.5" x2="38.7" y2="26.0" stroke="#484f58" stroke-width="1"/>
+  <circle cx="23.1" cy="13.8" r="3" fill="#40A0FF"/><path d="M 17.6 23.8 Q 17.6 18.0 23.1 18.0 Q 28.6 18.0 28.6 23.8 Z" fill="#40A0FF"/>
+  <line x1="25.0" y1="36.0" x2="36.0" y2="36.0" stroke="#484f58" stroke-width="1"/>
+  <circle cx="18.0" cy="32.8" r="3" fill="#40A0FF"/><path d="M 12.5 42.8 Q 12.5 37.0 18.0 37.0 Q 23.5 37.0 23.5 42.8 Z" fill="#40A0FF"/>
+  <line x1="29.2" y1="51.5" x2="38.7" y2="46.0" stroke="#484f58" stroke-width="1"/>
+  <circle cx="23.1" cy="51.8" r="3" fill="#FFA020"/><path d="M 17.6 61.8 Q 17.6 56.0 23.1 56.0 Q 28.6 56.0 28.6 61.8 Z" fill="#FFA020"/>
+  <text transform="translate(7 36) rotate(-90)" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="8">patients</text>
+  <circle cx="56" cy="36" r="20" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <circle cx="56.00" cy="29.00" r="8.6" fill="#E34948" fill-opacity="0.85"/>
+  <circle cx="62.66" cy="33.84" r="8.6" fill="#8B4513" fill-opacity="0.85"/>
+  <circle cx="60.11" cy="41.66" r="8.6" fill="#009E73" fill-opacity="0.85"/>
+  <circle cx="51.89" cy="41.66" r="8.6" fill="#AA3377" fill-opacity="0.85"/>
+  <circle cx="49.34" cy="33.84" r="8.6" fill="#6250D6" fill-opacity="0.85"/>
+  <text x="56" y="41.5" text-anchor="middle" fill="#e6edf3" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="16">f</text>
+  <line x1="73.3" y1="26.0" x2="82.8" y2="20.5" stroke="#8b949e" stroke-width="1.4"/><path d="M 84.7 22.2 L 86.3 18.5 L 82.3 18.0" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <line x1="73.3" y1="46.0" x2="82.8" y2="51.5" stroke="#8b949e" stroke-width="1.4"/><path d="M 82.3 54.0 L 86.3 53.5 L 84.7 49.8" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <rect x="89.9" y="3.0" width="10" height="4" fill="none" stroke="#6e7681"/>
+  <rect x="89.9" y="7.0" width="10" height="4" fill="none" stroke="#6e7681"/>
+  <rect x="89.9" y="11.0" width="10" height="4" fill="none" stroke="#6e7681"/>
+  <rect x="89.9" y="15.0" width="10" height="4" fill="none" stroke="#6e7681"/>
+  <rect x="89.9" y="19.0" width="10" height="4" fill="none" stroke="#6e7681"/>
+  <rect x="89.9" y="23.0" width="10" height="4" fill="none" stroke="#6e7681"/>
+  <rect x="89.9" y="27.0" width="10" height="4" fill="none" stroke="#6e7681"/>
+  <rect x="86.9" y="18.4" width="16" height="2.8" rx="1" fill="#FFA020"/>
+  <text x="103.9" y="9.0" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="8">PDI</text>
+  <rect x="89.9" y="47.0" width="18" height="3.6" rx="1" fill="#8b949e"/>
+  <rect x="89.9" y="53.0" width="12" height="3.6" rx="1" fill="#8b949e"/>
+  <rect x="89.9" y="59.0" width="6" height="3.6" rx="1" fill="#8b949e"/>
+  <text x="111.9" y="54.0" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="8">feature</text>
+  <text x="111.9" y="63.0" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="8">rank</text>
+  <text x="161.9" y="44" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="22">explainable-migraine-disability</text>
+</svg>
