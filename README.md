@@ -46,6 +46,13 @@ data, fits them to the scheme and saves them at `data/mirror.csv`. Git ignores `
 Without that file every study runs on a synthetic stand-in and warns on every load. The stand-in draws random answers within
 each column's declared set, so its outputs claim nothing. They go to `results-synthetic/` and never to `results/`.
 
+## Running on a cluster
+
+Each study saves one fold or one bootstrap sample at a time, so its units run side by side. `dachs.py` runs them as Slurm
+array jobs on a bwHPC cluster such as DACHS. It stages the repository at its current commit, the mirror and the inputs,
+builds the environment from `uv.lock`, submits one task per unit, pulls the results back and removes everything from the
+cluster. Every transfer is checked by sha256. Its docstring lists the steps.
+
 ## Licence
 
 Code under MIT (`LICENSE`). Documentation and diagrams under CC BY 4.0 (`LICENSE-docs`).
