@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software please cite it as below."
+title: "explainable-migraine-disability"
+abstract: "A machine learning benchmark predicting the Pain Disability Index total of 543 migraine patients out of fold."
+authors:
+  - family-names: Lauterbach
+    given-names: Martin
+    affiliation: "School of Informatics, Reutlingen University"
+license: MIT
+repository-code: "https://github.com/mklemmingen/explainable-migraine-disability"
+keywords:
+  - machine learning
+  - benchmark
+  - cross-validation
+  - migraine
+  - Pain Disability Index

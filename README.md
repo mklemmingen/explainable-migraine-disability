@@ -70,4 +70,4 @@ cluster. Every transfer is checked by sha256. Its docstring lists the steps.
 
 ## Licence
 
-Code under MIT (`LICENSE`). Documentation and diagrams under CC BY 4.0 (`LICENSE-docs`).
+Code under MIT (`LICENSE`). Documentation and diagrams under CC BY 4.0 (`LICENSE-docs`). Citation in `CITATION.cff`.
