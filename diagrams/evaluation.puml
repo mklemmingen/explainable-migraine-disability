@@ -32,7 +32,11 @@ start
 • requirements DATA-1 and DATA-2;
 !else
 • every predictor that does
-<color:#FFFFFF>•</color> not itself measure disability;
+<color:#FFFFFF>•</color> not itself measure disability
+• for RQ2 the whole loop also runs
+<color:#FFFFFF>•</color> on two smaller predictor sets, without
+<color:#FFFFFF>•</color> and with catastrophizing, fear of
+<color:#FFFFFF>•</color> attacks and depressiveness;
 !endif
 -> <size:2> </size>;
 :<b><size:18>Splitting into folds</size></b>
