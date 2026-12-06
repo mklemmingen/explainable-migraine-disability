@@ -9,9 +9,11 @@ dropouts reached. Each patient is scored by a model that never saw them. An AUC 
 guessing, would suggest that the two groups look alike on those questions.
 
 I am also describing the cohort for its table of participant characteristics. I count the columns of each
-survey block by their role. Both describe the 543 patients alone and carry no threshold or verdict.
+survey block by their role. Both describe the 543 patients alone and carry no threshold or verdict. Last, I
+count every respondent by the survey's routing question and find the page on which the index begins.
 """
 
+import os
 import sys
 import tomllib
 from dataclasses import dataclass
@@ -40,9 +42,11 @@ from explainable_migraine_disability.frame import (
     encode_rows_like_the_frame,
     find_the_construct_items,
 )
+from explainable_migraine_disability.mirror import MIRROR_PATH
 from explainable_migraine_disability.record import RunRecord, finish_the_run, save_an_array, start_the_run
 from explainable_migraine_disability.scheme import (
     OUTCOME_ITEMS,
+    RESPONDENT_GROUP,
     ROLE_PREDICTOR,
     SCHEME,
     SCHEME_BY_NAME,
@@ -110,6 +114,9 @@ def main(output_root: Path | None = None) -> dict:
     # 2. Counting the cohort and checking the leakage boundary.
     estimates = count_the_cohort(mirror.table, frame)
     estimates["excluded_by_reason"] = count_the_excluded_by_reason(mirror.table)
+    estimates["respondents_by_routing_answer"] = count_the_routing_answers(mirror.table)
+    if not mirror.is_synthetic:
+        estimates["index_pages"] = find_the_index_pages(mirror.table)
     estimates["leakage_check_columns"] = check_no_disability_item_among_predictors(
         list(frame.predictors.columns)
     )
@@ -144,14 +151,40 @@ def count_the_excluded_by_reason(table: pd.DataFrame) -> dict[str, int]:
     """
     items_answered = table[list(OUTCOME_ITEMS)].notna().sum(axis=1)
     item_count = len(OUTCOME_ITEMS)
-    outside_the_branch = table["respondent_group"] != MIGRAINE_GROUP_CODE
-    no_attack_count = ~outside_the_branch & table["mig_attacks_4wk"].isna()
-    in_the_branch = ~outside_the_branch & ~no_attack_count
+    in_the_branch = table["respondent_group"] == MIGRAINE_GROUP_CODE
     return {
-        "outside_the_migraine_branch": int(outside_the_branch.sum()),
-        "no_attack_count": int(no_attack_count.sum()),
+        "outside_the_migraine_branch": int((~in_the_branch).sum()),
         "no_index_item_answered": int((in_the_branch & (items_answered == 0)).sum()),
         "some_index_items_missing": int((in_the_branch & items_answered.between(1, item_count - 1)).sum()),
+    }
+
+
+def count_the_routing_answers(table: pd.DataFrame) -> dict[str, int]:
+    """I am counting the respondents by their answer to the routing question, with no answer as a group."""
+    answers = table["respondent_group"]
+    counts = {label: int((answers == code).sum()) for code, label in RESPONDENT_GROUP.labels.items()}
+    counts["no answer"] = int(answers.isna().sum())
+    return counts
+
+
+def find_the_index_pages(table: pd.DataFrame) -> dict[str, float]:
+    """I am bracketing the page on which the index begins by the last page each migraine patient reached.
+
+    The page is survey metadata outside the scheme, so I read it from the mirror file itself.
+    """
+    folder = os.environ.get("EMD_MIRROR_DIR")
+    path = Path(folder) / "data.csv" if folder else MIRROR_PATH
+    last_page = pd.read_csv(path, usecols=["meta_last_page"])["meta_last_page"]
+    items_answered = table[list(OUTCOME_ITEMS)].notna().sum(axis=1)
+    in_the_branch = table["respondent_group"] == MIGRAINE_GROUP_CODE
+    return {
+        "survey_last_page": float(last_page.max()),
+        "highest_last_page_without_an_index_item": float(
+            last_page[in_the_branch & (items_answered == 0)].max()
+        ),
+        "lowest_last_page_with_every_index_item": float(
+            last_page[in_the_branch & (items_answered == len(OUTCOME_ITEMS))].min()
+        ),
     }
 
 
@@ -207,6 +240,7 @@ def describe_the_cohort(table: pd.DataFrame, frame: ModelFrame) -> dict:
         "patients": len(cohort),
         "sex": sex_counts,
         "age_years": summarise_a_numeric_column(cohort["demo_age_years"]),
+        "younger_than_18": int((cohort["demo_age_years"] < 18).sum()),
         "migraine_days_per_month": summarise_a_numeric_column(cohort["mig_days_per_month"]),
         "attacks_in_4_weeks": summarise_a_numeric_column(cohort["mig_attacks_4wk"]),
         "aura": aura_counts,
@@ -521,6 +555,8 @@ def print_the_estimates(estimates: dict, is_synthetic: bool) -> None:
     print(f"respondents {estimates['respondents']}  migraine branch {estimates['migraine_branch']}")
     print(f"cohort {estimates['cohort']}  predictor columns {estimates['predictor_columns']}")
     print(f"excluded by reason {estimates['excluded_by_reason']}")
+    print(f"respondents by routing answer {estimates['respondents_by_routing_answer']}")
+    print(f"index pages {estimates.get('index_pages')}")
     print(f"dropped up front {estimates['dropped_columns']}  pooled {estimates['pooled_categories']}")
     print(f"leakage check looked at {estimates['leakage_check_columns']} columns")
     print(f"cohort characteristics {estimates['cohort_characteristics']}")

@@ -1,7 +1,7 @@
 """Which patients and which predictors does every model see?
 
-I am building the model frame from the mirror. The frame holds the cohort, the migraine patients who gave an
-attack count and answered all seven items of the Pain Disability Index. Each patient carries the index total
+I am building the model frame from the mirror. The frame holds the cohort, the migraine patients who answered
+all seven items of the Pain Disability Index. Each patient carries the index total
 as the outcome beside every predictor column. Nothing in this module looks at the outcome when it chooses
 columns. Every step that learns a value from the data, such as imputation, stays inside the training rows of
 each fold.
@@ -19,7 +19,7 @@ from explainable_migraine_disability.scheme import (
     SCHEME_BY_NAME,
 )
 
-COHORT_SIZE = 543  # The mirror holds 543 migraine patients with an attack count and all seven index items.
+COHORT_SIZE = 543  # The mirror holds 543 migraine patients with all seven index items.
 MIGRAINE_GROUP_CODE = 1
 OUTCOME_HIGH = 70  # Seven items, each from 0 to 10.
 MIN_MENTIONS = 5  # Chosen. A free-text category mentioned by fewer cohort patients joins its question's pool.
@@ -100,7 +100,7 @@ def build_the_model_frame(mirror: Mirror) -> ModelFrame:
 
 
 def select_the_cohort(table: pd.DataFrame) -> pd.Index:
-    """I am selecting migraine patients who gave an attack count and answered all seven index items.
+    """I am selecting migraine patients who answered all seven index items.
 
     This applies the thesis requirement DATA-1.
 
@@ -111,9 +111,8 @@ def select_the_cohort(table: pd.DataFrame) -> pd.Index:
         The row labels of the cohort.
     """
     is_migraine = table["respondent_group"] == MIGRAINE_GROUP_CODE
-    has_attack_count = table["mig_attacks_4wk"].notna()
     has_all_items = table[list(OUTCOME_ITEMS)].notna().all(axis=1)
-    return table.index[is_migraine & has_attack_count & has_all_items]
+    return table.index[is_migraine & has_all_items]
 
 
 def sum_the_outcome(table: pd.DataFrame, rows: pd.Index) -> pd.Series:
