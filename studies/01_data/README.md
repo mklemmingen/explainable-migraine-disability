@@ -4,9 +4,10 @@
 those who finished it?
 
 **What the study measures.**
-- The cohort. These are migraine patients with an attack count and all seven index items.
-- The respondents outside the cohort by the first rule each one fails. The rules are, in order, the migraine branch,
-  an attack count and the seven index items.
+- The cohort. These are migraine patients with all seven index items.
+- The respondents outside the cohort by the first rule each one fails. The rules are, in order, the migraine branch
+  and the seven index items.
+- The shape of the index total in the cohort by its skewness and the patients at 0 and at 70.
 - The predictor columns of the model frame.
 - The number of model columns the leakage check looked at.
 - The out-of-fold AUC of a classifier that tells dropouts, the migraine patients who answered no index item, from

@@ -9,8 +9,9 @@ dropouts reached. Each patient is scored by a model that never saw them. An AUC 
 guessing, would suggest that the two groups look alike on those questions.
 
 I am also describing the cohort for its table of participant characteristics. I count the columns of each
-survey block by their role. Both describe the 543 patients alone and carry no threshold or verdict. Last, I
-count every respondent by the survey's routing question and find the page on which the index begins.
+survey block by their role. Both describe the 543 patients alone and carry no threshold or verdict. The
+shape of the index total is given by its skewness and the patients at 0 and at 70. Last, I count every
+respondent by the survey's routing question and find the page on which the index begins.
 """
 
 import os
@@ -21,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import skew
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
@@ -36,6 +38,7 @@ from explainable_migraine_disability.bootstrap import (
 )
 from explainable_migraine_disability.frame import (
     MIGRAINE_GROUP_CODE,
+    OUTCOME_HIGH,
     ModelFrame,
     build_the_model_frame,
     check_no_disability_item_among_predictors,
@@ -245,6 +248,7 @@ def describe_the_cohort(table: pd.DataFrame, frame: ModelFrame) -> dict:
         "attacks_in_4_weeks": summarise_a_numeric_column(cohort["mig_attacks_4wk"]),
         "aura": aura_counts,
         "pdi_total": summarise_a_numeric_column(frame.outcome),
+        "pdi_total_distribution": describe_the_outcome_distribution(frame.outcome),
         "missing_predictor_cell_share": float(frame.predictors.isna().to_numpy().mean()),
         "patients_with_a_missing_predictor": int(frame.predictors.isna().any(axis=1).sum()),
         "education": count_the_answers(cohort["demo_education_isced"], EDUCATION_LABELS),
@@ -298,6 +302,31 @@ def summarise_the_outcome_by_sex(sex: pd.Series, outcome: pd.Series) -> dict:
     by_sex = {SEX.labels[code]: summarise_a_numeric_column(outcome[sex == code]) for code in (1, 2)}
     by_sex["diverse_counted_not_summarised"] = int((sex == 3).sum())
     return by_sex
+
+
+def describe_the_outcome_distribution(outcome: pd.Series) -> dict:
+    """I am describing the shape of the outcome by its skewness and the patients at its two bounds.
+
+    The skewness is the adjusted Fisher-Pearson coefficient G1 that scipy computes with bias=False. A value
+    near 0 means a symmetric distribution. The bounds are the lowest and the highest total the seven items
+    allow. Patients piled up at a bound would show a floor or a ceiling.
+
+    Args:
+        outcome: The index total of each patient of the cohort.
+
+    Returns:
+        The skewness and the count and share of patients at 0 and at 70.
+    """
+    totals = outcome.to_numpy(float)
+    at_floor = int((totals == 0).sum())
+    at_ceiling = int((totals == OUTCOME_HIGH).sum())
+    return {
+        "skewness_g1": float(skew(totals, bias=False)),
+        "at_0": at_floor,
+        "at_70": at_ceiling,
+        "share_at_0": at_floor / len(totals),
+        "share_at_70": at_ceiling / len(totals),
+    }
 
 
 def summarise_a_numeric_column(values: pd.Series) -> dict:
@@ -384,8 +413,8 @@ def block_of_a_model_column(name: str) -> str:
 def split_the_migraine_patients(table: pd.DataFrame, frame: ModelFrame) -> DropoutGroups:
     """I am labelling migraine patients with no index item as dropouts and the cohort as completers.
 
-    Patients with one to six index items, or with all seven and no attack count, belong to neither group. I
-    count them and leave them out because the comparison is between those who stopped and those analysed. A
+    Patients with one to six index items belong to neither group. I count them and leave them out because
+    the comparison is between those who stopped and those analysed. A
     dropout who answered no demographic question never started the survey. Such a patient leaves every column
     empty in the dropout group alone. That would break the screen for questions one group never saw. I count
     these non-starters apart and compare only the dropouts who started.
@@ -560,6 +589,7 @@ def print_the_estimates(estimates: dict, is_synthetic: bool) -> None:
     print(f"dropped up front {estimates['dropped_columns']}  pooled {estimates['pooled_categories']}")
     print(f"leakage check looked at {estimates['leakage_check_columns']} columns")
     print(f"cohort characteristics {estimates['cohort_characteristics']}")
+    print(f"index total distribution {estimates['cohort_characteristics']['pdi_total_distribution']}")
     diverse = estimates["cohort_characteristics"]["pdi_total_by_sex"]["diverse_counted_not_summarised"]
     print(f"index total by sex leaves out the {diverse} diverse patients as too few to summarise apart")
     for row in estimates["columns_by_block"]:
